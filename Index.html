@@ -1,0 +1,146 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootyAnalyst Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="bg-slate-950 text-white pb-20">
+
+    <div class="max-w-md mx-auto p-4">
+        <!-- Header -->
+        <header class="flex justify-between items-center py-6">
+            <div>
+                <h1 class="text-2xl font-black italic text-blue-500 tracking-tighter">PRO-BET ANALYST</h1>
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Algoritmo Inteligente</p>
+            </div>
+            <div class="bg-slate-900 p-2 rounded-xl">
+                <i class="fa-solid fa-chart-line text-blue-500"></i>
+            </div>
+        </header>
+
+        <!-- Selector -->
+        <div class="bg-slate-900 rounded-3xl p-6 border border-slate-800 shadow-2xl mb-6">
+            <h3 class="text-xs font-black mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-bolt text-yellow-400"></i> NUEVO ANÁLISIS
+            </h3>
+            
+            <div class="space-y-4">
+                <select id="homeTeam" class="w-full p-4 rounded-2xl bg-slate-800 border-none font-bold text-sm text-white focus:ring-2 focus:ring-blue-500">
+                    <option value="">Seleccionar Local...</option>
+                    <option value="85,80,2.1,0.9">Real Madrid</option>
+                    <option value="82,75,2.3,1.1">FC Barcelona</option>
+                    <option value="75,88,1.5,0.7">Atlético Madrid</option>
+                    <option value="90,85,2.7,0.8">Manchester City</option>
+                </select>
+
+                <div class="flex justify-center -my-2">
+                    <span class="bg-blue-600 px-3 py-1 rounded-full text-[10px] font-black z-10">VS</span>
+                </div>
+
+                <select id="awayTeam" class="w-full p-4 rounded-2xl bg-slate-800 border-none font-bold text-sm text-white focus:ring-2 focus:ring-blue-500">
+                    <option value="">Seleccionar Visitante...</option>
+                    <option value="85,80,2.1,0.9">Real Madrid</option>
+                    <option value="82,75,2.3,1.1">FC Barcelona</option>
+                    <option value="75,88,1.5,0.7">Atlético Madrid</option>
+                    <option value="90,85,2.7,0.8">Manchester City</option>
+                </select>
+
+                <button onclick="generarPronostico()" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black transition-all shadow-lg shadow-blue-500/20 active:scale-95">
+                    ANALIZAR PARTIDO
+                </button>
+            </div>
+        </div>
+
+        <!-- Resultado (Oculto al inicio) -->
+        <div id="resultado" class="hidden animate-in zoom-in-95 duration-300">
+            <div class="bg-gradient-to-br from-blue-600 to-indigo-700 p-6 rounded-3xl shadow-xl relative overflow-hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="text-center flex-1">
+                        <p class="text-[9px] font-black opacity-70 uppercase">Local</p>
+                        <h4 id="resHomeName" class="font-black text-lg">---</h4>
+                    </div>
+                    <div id="resScore" class="bg-black/20 px-4 py-2 rounded-2xl text-2xl font-black italic">
+                        0 - 0
+                    </div>
+                    <div class="text-center flex-1">
+                        <p class="text-[9px] font-black opacity-70 uppercase">Visita</p>
+                        <h4 id="resAwayName" class="font-black text-lg">---</h4>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-black/20 p-3 rounded-2xl text-center">
+                        <p class="text-[9px] font-bold opacity-60">1</p>
+                        <p id="probW" class="text-xl font-black">--%</p>
+                    </div>
+                    <div class="bg-black/20 p-3 rounded-2xl text-center">
+                        <p class="text-[9px] font-bold opacity-60">X</p>
+                        <p id="probD" class="text-xl font-black">--%</p>
+                    </div>
+                    <div class="bg-black/20 p-3 rounded-2xl text-center">
+                        <p class="text-[9px] font-bold opacity-60">2</p>
+                        <p id="probL" class="text-xl font-black">--%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nav Inferior -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 p-4 flex justify-around items-center">
+        <button class="text-blue-500 flex flex-col items-center gap-1">
+            <i class="fa-solid fa-house"></i>
+            <span class="text-[10px] font-bold">Inicio</span>
+        </button>
+        <button class="text-slate-500 flex flex-col items-center gap-1 opacity-50">
+            <i class="fa-solid fa-list"></i>
+            <span class="text-[10px] font-bold">Historial</span>
+        </button>
+        <button class="text-slate-500 flex flex-col items-center gap-1 opacity-50">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span class="text-[10px] font-bold">Equipos</span>
+        </button>
+    </nav>
+
+    <script>
+        function generarPronostico() {
+            const homeSelect = document.getElementById('homeTeam');
+            const awaySelect = document.getElementById('awayTeam');
+            
+            if(!homeSelect.value || !awaySelect.value) return;
+
+            const homeData = homeSelect.value.split(',').map(Number);
+            const awayData = awaySelect.value.split(',').map(Number);
+
+            // homeData: [ataque, defensa, golesScored, golesConceded]
+            const expHome = (homeData[0] / awayData[1]) * homeData[2] + 0.2;
+            const expAway = (awayData[0] / homeData[1]) * awayData[2];
+
+            const total = expHome + expAway;
+            const win = Math.round((expHome / total) * 100);
+            const lose = Math.round((expAway / total) * 100);
+            const draw = 100 - win - lose;
+
+            document.getElementById('resHomeName').innerText = homeSelect.options[homeSelect.selectedIndex].text;
+            document.getElementById('resAwayName').innerText = awaySelect.options[awaySelect.selectedIndex].text;
+            document.getElementById('resScore').innerText = Math.round(expHome) + ' - ' + Math.round(expAway);
+            document.getElementById('probW').innerText = win + '%';
+            document.getElementById('probD').innerText = draw + '%';
+            document.getElementById('probL').innerText = lose + '%';
+
+            document.getElementById('resultado').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
+
+```
